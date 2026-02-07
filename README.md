@@ -1,116 +1,141 @@
 # NGLI 3D Organogram
 
-Interactive 3D visualization of the Next Generational Leap Industries corporate structure.
+A lightweight 3D interactive visualization of the Next Generational Leap Industries (NGLI) corporate structure.
 
-## Quick Setup (Unity)
+## Features
 
-### 1. Create the Database
+- **3D Bubble Visualization** - Companies displayed as colored spheres in 3D space
+- **Hierarchical Layout** - Root (NGLI) at center, divisions orbiting, companies orbiting divisions
+- **Interactive** - Click any bubble to see detailed company information
+- **Smooth Navigation** - WASD movement, mouse look, scroll zoom
+- **High Performance** - No physics engine, pure math-based positioning
+- **SQLite Backend** - Easy to update company structure
 
+## Quick Start
+
+### 1. Create Database
 ```bash
-# Navigate to database folder
 cd database
+# Windows
+create_database.bat
 
-# Create the SQLite database
-sqlite3 ngli_structure.db < ngli_structure.sql
+# Mac/Linux
+chmod +x create_database.sh
+./create_database.sh
 ```
 
-### 2. Unity Setup
-
-1. **Create New Unity Project**
-   - Open Unity Hub
-   - Create new 3D project (Core or URP)
-   - Name it "NGLI_Organogram"
-
-2. **Copy Scripts**
-   - Copy all files from `Unity/Assets/Scripts/` to your Unity project's `Assets/Scripts/` folder
-
-3. **Install SQLite for Unity**
-   - Download `Mono.Data.Sqlite.dll` 
-   - Place in `Assets/Plugins/`
-   - Or use Unity Package Manager to install SQLite
-
-4. **Copy Database**
-   - Create `Assets/StreamingAssets/` folder
-   - Copy `database/ngli_structure.db` to `StreamingAssets/`
-
-5. **Setup Scene**
-   - Create empty GameObject named "OrganogramManager"
-   - Attach `BubbleOrganogram.cs` script
-   - Attach `DatabaseManager.cs` script
-   - Create Canvas with UI panel (for company info)
-   - Create GameObject named "UIManager" with `UIManager.cs`
-   - Link UI elements in inspector
-
-6. **Setup Camera**
-   - Select Main Camera
-   - Attach `CameraController.cs`
-   - Position at (0, 30, -50)
-   - Rotate to look at origin
+### 2. Open in Unity
+- Unity 2022.3 LTS or newer
+- Open the project folder
+- Open `Scenes/MainScene`
+- Press Play
 
 ### 3. Controls
-
 - **WASD** - Move camera
 - **Q/E** - Move up/down
-- **Shift** - Fast movement
-- **Right Mouse** - Free look
-- **Scroll** - Zoom
-- **Left Click** - Select bubble (show info)
+- **Right-click + Drag** - Look around
+- **Scroll** - Zoom in/out
+- **Left-click bubble** - Show company info
 - **ESC** - Close info panel
+- **Shift** - Fast movement
 
-## Structure
+## Project Structure
 
 ```
-NGLI (Root - Gold Sun)
-├── Core Industrial Division (Orange)
-│   ├── AfriVolt Systems (Energy)
-│   ├── Titan Assembly (Manufacturing)
-│   ├── Verde Harvest (Agriculture)
-│   └── Apex Engineering (Infrastructure)
-├── Service & Technology Division (Purple)
-│   ├── Nexus Connectivity (Telecoms)
-│   ├── Vitalis Health (Healthcare)
-│   └── NGLI Institute (R&D)
-├── Financial & Legal Division (Gold)
-│   ├── Private Bank (Treasury)
-│   └── Legal & Audit
-└── Support & Security Division (Green)
-    ├── Aegis Defense (Security)
-    ├── Velocity Logistics
-    ├── Vanguard Procurement
-    ├── Estate One (Real Estate)
-    ├── Synapse Systems (IT)
-    └── Echo Brandworks (Marketing)
+NGLI/
+├── database/
+│   ├── ngli_structure.sql      # Database schema + data
+│   ├── ngli_structure.db       # Generated SQLite database
+│   └── create_database.bat     # Database creation script
+├── Unity/
+│   └── Assets/
+│       ├── Scripts/
+│       │   ├── BubbleOrganogram.cs    # Main visualization logic
+│       │   ├── CameraController.cs    # Camera movement
+│       │   ├── CompanyData.cs         # Data model
+│       │   ├── DatabaseManager.cs     # SQLite interface
+│       │   ├── BubbleInteraction.cs   # Click handling
+│       │   └── UIManager.cs           # Info panel
+│       └── StreamingAssets/
+│           └── ngli_structure.db      # Copy database here
+└── SETUP_GUIDE.md                     # Detailed setup instructions
 ```
 
-## Performance
+## Company Structure
 
-- **No Physics Engine** - Pure math positioning
-- **GPU Instancing** - All bubbles rendered in minimal draw calls
-- **Target: 60+ FPS** with 20 companies
-- **Lightweight** - ~5MB executable (without Unity runtime)
+### Root
+- **NGLI** - Next Generational Leap Industries (Holding Company)
+
+### Core Industrial Division (4 companies)
+- **AfriVolt Systems** - Energy & Power
+- **Titan Assembly** - Manufacturing
+- **Verde Harvest** - Agriculture
+- **Apex Engineering** - Infrastructure
+
+### Service & Technology Division (3 companies)
+- **Nexus Connectivity** - Telecommunications
+- **Vitalis Health** - Healthcare
+- **NGLI Institute** - R&D
+
+### Financial & Legal Division (2 companies)
+- **Private Bank** - Treasury & Investment
+- **Legal & Audit** - Professional Services
+
+### Support & Security Division (6 companies)
+- **Aegis Defense** - Security & Intelligence
+- **Velocity Logistics** - Supply Chain
+- **Vanguard Procurement** - Global Sourcing
+- **Estate One** - Real Estate
+- **Synapse Systems** - IT & Cybersecurity
+- **Echo Brandworks** - Marketing & Media
 
 ## Customization
 
-Edit `BubbleOrganogram.cs`:
-- `divisionRadius` - Distance of divisions from center
-- `companyRadius` - Distance of companies from divisions
-- `orbitSpeed` - Rotation speed
-- `bubbleSize` - Size of company bubbles
-
-## Database Schema
-
-See `database/ngli_structure.sql` for full structure.
-
-Add new companies:
+### Add New Companies
+Edit `database/ngli_structure.sql` and add:
 ```sql
-INSERT INTO Companies (Name, ShortName, Type, Category, ParentID, Description, ColorHex) 
-VALUES ('New Company', 'NewCo', 'Company', 'Core', 2, 'Description', '#FF0000');
+INSERT INTO Companies (Name, ShortName, Type, Category, ParentID, Description, ColorHex) VALUES
+('New Company', 'NewCo', 'Company', 'Core', 2, 'Description here', '#FF0000');
 ```
 
-## Next Steps
+Then recreate the database and copy to Unity's StreamingAssets folder.
 
-- Add search functionality
-- Implement zoom-to-company feature
-- Add synergy lines (show inter-company relationships)
-- Export to WebGL for browser viewing
-- Add financial data visualization (revenue as bubble size)
+### Change Colors
+Update the `ColorHex` column in the database (standard hex colors: #RRGGBB)
+
+### Adjust Layout
+In Unity, select `OrganogramManager` and modify:
+- `Division Radius` - Distance of divisions from center
+- `Company Radius` - Distance of companies from divisions
+- `Bubble Size` - Size of company bubbles
+- `Orbit Speed` - Rotation speed
+
+## Performance
+
+- **Target FPS**: 60+ (easily achievable)
+- **No physics engine** - Pure mathematical positioning
+- **Optimized rendering** - Minimal draw calls
+- **Lightweight database** - <100KB
+
+## Requirements
+
+- Unity 2022.3 LTS or newer
+- SQLite3 (for database creation)
+- TextMeshPro (included in Unity)
+- Mono.Data.Sqlite.dll (for Unity SQLite support)
+
+## Build
+
+1. File > Build Settings
+2. Add current scene
+3. Select platform (Windows/Mac/Linux)
+4. Click Build
+5. Executable will be ~50MB
+
+## License
+
+Proprietary - NGLI Internal Use
+
+## Vision
+
+This organogram represents a vertically integrated conglomerate inspired by South Korean Chaebols and Japanese Keiretsu models, adapted for the African economic landscape. The circular economy design ensures internal synergy and reduced external dependency.

@@ -1,0 +1,3 @@
+@echo off
+echo Starting NGLI 3D Organogram...
+dotnet run
