@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Data.SQLite;
 using System.Numerics;
 using Raylib_cs;
 
@@ -9,6 +8,38 @@ namespace NGLIOrganogram
     class Program
     {
         static void Main(string[] args)
+        {
+            try
+            {
+                // Setup error logging
+                string logPath = "error_log.txt";
+                System.IO.StreamWriter logWriter = new System.IO.StreamWriter(logPath, false);
+                logWriter.AutoFlush = true;
+                Console.SetOut(logWriter);
+                Console.SetError(logWriter);
+                
+                Console.WriteLine($"Starting NGLI Organogram at {DateTime.Now}");
+                Console.WriteLine($"Working Directory: {System.IO.Directory.GetCurrentDirectory()}");
+                
+                RunApplication();
+                
+                logWriter.Close();
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    System.IO.File.WriteAllText("crash_log.txt", 
+                        $"CRASH at {DateTime.Now}\n" +
+                        $"Error: {ex.Message}\n" +
+                        $"Stack Trace:\n{ex.StackTrace}\n" +
+                        $"Inner Exception: {ex.InnerException?.Message}");
+                }
+                catch { }
+            }
+        }
+        
+        static void RunApplication()
         {
             // Window setup - Resizable and Windows-compliant
             const int screenWidth = 1600;
@@ -27,9 +58,8 @@ namespace NGLIOrganogram
             camera.FovY = 45.0f;
             camera.Projection = CameraProjection.Perspective;
             
-            // Load companies from database
-            string dbPath = "../database/ngli_structure.db";
-            List<Company> companies = LoadCompanies(dbPath);
+            // Load companies from embedded data
+            List<Company> companies = GetEmbeddedCompanies();
             
             if (companies.Count == 0)
             {
@@ -181,6 +211,7 @@ namespace NGLIOrganogram
             }
             
             Raylib.CloseWindow();
+            Console.WriteLine("Application closed normally.");
         }
         
         static void UpdateCustomCamera(ref Camera3D camera)
@@ -405,45 +436,44 @@ namespace NGLIOrganogram
             }
         }
         
-        static List<Company> LoadCompanies(string dbPath)
+        static List<Company> GetEmbeddedCompanies()
         {
-            List<Company> companies = new List<Company>();
-            
-            try
+            var companies = new List<Company>
             {
-                string connectionString = $"Data Source={dbPath};Version=3;";
-                using (var connection = new SQLiteConnection(connectionString))
-                {
-                    connection.Open();
-                    string query = "SELECT * FROM Companies ORDER BY ID";
-                    
-                    using (var command = new SQLiteCommand(query, connection))
-                    using (var reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            companies.Add(new Company
-                            {
-                                ID = reader.GetInt32(0),
-                                Name = reader.GetString(1),
-                                ShortName = reader.IsDBNull(2) ? "" : reader.GetString(2),
-                                Type = reader.GetString(3),
-                                Category = reader.IsDBNull(4) ? "" : reader.GetString(4),
-                                ParentID = reader.IsDBNull(5) ? 0 : reader.GetInt32(5),
-                                Description = reader.IsDBNull(6) ? "" : reader.GetString(6),
-                                ColorHex = reader.IsDBNull(7) ? "#FFFFFF" : reader.GetString(7)
-                            });
-                        }
-                    }
-                }
+                // Root
+                new Company { ID = 1, Name = "Next Generational Leap Industries", ShortName = "NGLI", Type = "Root", Category = "", ParentID = 0, Description = "Strategic Holding Company - Corporate Governance, Capital Allocation, and Strategic Oversight", ColorHex = "#FFD700" },
                 
-                Console.WriteLine($"Loaded {companies.Count} companies");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Database error: {ex.Message}");
-            }
+                // Divisions
+                new Company { ID = 2, Name = "Core Industrial Division", ShortName = "Core", Type = "Division", Category = "Core", ParentID = 1, Description = "Energy, Manufacturing, Agriculture, Infrastructure", ColorHex = "#FF6B35" },
+                new Company { ID = 7, Name = "Service & Technology Division", ShortName = "Service", Type = "Division", Category = "Service", ParentID = 1, Description = "Telecommunications, Healthcare, R&D", ColorHex = "#9B59B6" },
+                new Company { ID = 11, Name = "Financial & Legal Division", ShortName = "Financial", Type = "Division", Category = "Financial", ParentID = 1, Description = "Treasury, Investment, Legal Services", ColorHex = "#DAA520" },
+                new Company { ID = 14, Name = "Support & Security Division", ShortName = "Support", Type = "Division", Category = "Support", ParentID = 1, Description = "Security, Logistics, Procurement, Real Estate, IT, Marketing", ColorHex = "#2E8B57" },
+                
+                // Core Industrial Companies
+                new Company { ID = 3, Name = "AfriVolt Systems", ShortName = "AfriVolt", Type = "Company", Category = "Core", ParentID = 2, Description = "Energy Security and Sustainable Power Generation. Renewable assets, battery storage, ethanol production, grid distribution", ColorHex = "#FFA500" },
+                new Company { ID = 4, Name = "Titan Assembly & Fabrication", ShortName = "Titan Mfg", Type = "Company", Category = "Core", ParentID = 2, Description = "Contract Manufacturing (ODM). Mass production of tractors, furniture, ethanol appliances, S3-FOPS solar slabs", ColorHex = "#FF4500" },
+                new Company { ID = 5, Name = "Verde Harvest Corp", ShortName = "Verde", Type = "Company", Category = "Core", ParentID = 2, Description = "Food Security and Industrial Feedstock. Land management, equipment leasing, value-added processing, bio-waste supply", ColorHex = "#32CD32" },
+                new Company { ID = 6, Name = "Apex Engineering & Construction", ShortName = "Apex", Type = "Company", Category = "Core", ParentID = 2, Description = "Rapid Urbanization and PPP. Affordable housing, infrastructure-for-tax model, pre-fabrication construction", ColorHex = "#4682B4" },
+                
+                // Service & Technology Companies
+                new Company { ID = 8, Name = "Nexus Connectivity", ShortName = "Nexus", Type = "Company", Category = "Service", ParentID = 7, Description = "Digital Infrastructure. Smart mesh network, fiber optics, ISP operations, E-Band radio systems", ColorHex = "#1E90FF" },
+                new Company { ID = 9, Name = "Vitalis Health", ShortName = "Vitalis", Type = "Company", Category = "Service", ParentID = 7, Description = "Accessible Medical Care. Modular hospitals, internal supply chain, medical equipment manufacturing", ColorHex = "#DC143C" },
+                new Company { ID = 10, Name = "NGLI Institute for R&D", ShortName = "R&D Institute", Type = "Company", Category = "Service", ParentID = 7, Description = "Intellectual Property and Human Capital. Centralized innovation, knowledge transfer, prototype development", ColorHex = "#8A2BE2" },
+                
+                // Financial & Legal Companies
+                new Company { ID = 12, Name = "Treasury & Investment Office", ShortName = "Private Bank", Type = "Company", Category = "Financial", ParentID = 11, Description = "Wealth Preservation. Asset backing (gold, silicon), internal capital market, captive insurance", ColorHex = "#FFD700" },
+                new Company { ID = 13, Name = "Professional Services Group", ShortName = "Legal & Audit", Type = "Company", Category = "Financial", ParentID = 11, Description = "Compliance and Risk Management. Internal governance, external consulting, auditing services", ColorHex = "#696969" },
+                
+                // Support & Security Companies
+                new Company { ID = 15, Name = "Aegis Defense & Risk Management", ShortName = "Aegis", Type = "Company", Category = "Support", ParentID = 14, Description = "Physical Protection and Commercial Intelligence. Asset protection, transit security, reconnaissance, risk assessment", ColorHex = "#8B0000" },
+                new Company { ID = 16, Name = "Velocity Logistics Network", ShortName = "Velocity", Type = "Company", Category = "Support", ParentID = 14, Description = "Supply Chain Management. Fleet management, cold chain solutions, freight services", ColorHex = "#FF8C00" },
+                new Company { ID = 17, Name = "Vanguard Global Procurement", ShortName = "Vanguard", Type = "Company", Category = "Support", ParentID = 14, Description = "Global Sourcing and Trading. Bulk aggregation, arbitrage, resource acquisition", ColorHex = "#4169E1" },
+                new Company { ID = 18, Name = "Estate One Management", ShortName = "Estate One", Type = "Company", Category = "Support", ParentID = 14, Description = "Real Estate and Facility Management. Property management, land banking, facility maintenance", ColorHex = "#8B4513" },
+                new Company { ID = 19, Name = "Synapse Systems", ShortName = "Synapse", Type = "Company", Category = "Support", ParentID = 14, Description = "Digital Services and Cybersecurity. Internal software, cyber-defense, data centers, data sovereignty", ColorHex = "#00CED1" },
+                new Company { ID = 20, Name = "Echo Brandworks", ShortName = "Echo", Type = "Company", Category = "Support", ParentID = 14, Description = "Marketing and Media. In-house advertising, public relations, brand management", ColorHex = "#FF1493" }
+            };
             
+            Console.WriteLine($"Loaded {companies.Count} companies from embedded data");
             return companies;
         }
         

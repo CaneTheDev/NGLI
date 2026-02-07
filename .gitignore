@@ -52,7 +52,7 @@ Standalone/bin/
 Standalone/obj/
 *.dll
 *.exe
-!Standalone/singlefilehost.exe
+!releases/*.exe
 
 # Python
 Python/__pycache__/

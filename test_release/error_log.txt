@@ -1,0 +1,4 @@
+Starting NGLI Organogram at 7 Feb 2026 01:56:08
+Working Directory: C:\Users\olowo\Downloads\Code\NGLI\test_release
+Loaded 20 companies from embedded data
+Application closed normally.
