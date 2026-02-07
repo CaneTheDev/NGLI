@@ -1,0 +1,52 @@
+NGLI Organogram - Unity Project Settings
+
+Recommended Unity Version: 2022.3 LTS or newer
+
+Project Settings:
+- Template: 3D (Core) or 3D (URP)
+- Color Space: Linear (for better lighting)
+- API Compatibility: .NET Standard 2.1
+
+Required Packages:
+1. TextMeshPro (for UI text)
+   - Window > TextMeshPro > Import TMP Essential Resources
+
+2. SQLite for Unity
+   Option A: Manual Installation
+   - Download Mono.Data.Sqlite.dll
+   - Place in Assets/Plugins/
+   
+   Option B: Use Unity Package
+   - Search "SQLite" in Package Manager
+   - Install "SQLite for Unity"
+
+Build Settings:
+- Platform: Windows/Mac/Linux
+- Architecture: x86_64
+- Compression: LZ4 (faster) or LZ4HC (smaller)
+
+Quality Settings:
+- VSync: On (for smooth 60 FPS)
+- Anti-Aliasing: 4x MSAA
+- Shadows: Soft Shadows
+
+Player Settings:
+- Company Name: NGLI
+- Product Name: NGLI Organogram
+- Icon: (Add custom icon)
+- Fullscreen Mode: Windowed
+- Default Resolution: 1920x1080
+
+Scene Setup Checklist:
+□ Main Camera with CameraController.cs
+□ Directional Light (for bubble shading)
+□ OrganogramManager GameObject with scripts
+□ Canvas with UI Panel
+□ UIManager GameObject
+□ Database in StreamingAssets folder
+
+Performance Tips:
+- Use GPU Instancing for materials
+- Disable shadows on bubbles if FPS drops
+- Use LOD if adding 100+ companies
+- Consider Occlusion Culling for large structures
